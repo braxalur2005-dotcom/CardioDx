@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioDx | Soluciones Electrocardiográficas de Grado Clínico</title>
+    <meta name="description" content="Plataforma de e-commerce especializada en equipos de electrocardiograma (ECG/EKG), monitores Holter y telemetría para médicos y clínicas.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            blue: '#0284C7',
+                            blueHover: '#0369A1',
+                            light: '#EFF6FF',
+                            accent: '#10B981',
+                            alert: '#EF4444',
+                            dark: '#0F172A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* === ANIMACIÓN LATIDO === */
+        @keyframes text-heartbeat {
+            0%  { transform: scale(1); }
+            10% { transform: scale(1.15); text-shadow: 0 0 20px rgba(239, 68, 68, 0.6); }
+            20% { transform: scale(1); text-shadow: none; }
+            30% { transform: scale(1.15); text-shadow: 0 0 20px rgba(239, 68, 68, 0.6); }
+            40% { transform: scale(1); text-shadow: none; }
+            100%{ transform: scale(1); }
+        }
+        .heartbeat-text {
+            display: inline-block;
+            animation: text-heartbeat 1.5s infinite;
+            transform-origin: center;
+        }
+
+        /* === ANIMACIÓN BOTÓN ECG === */
+        @keyframes ecg-heartbeat {
+            0%  { transform: scale(1); }
+            10% { transform: scale(1.03); }
+            20% { transform: scale(0.97); }
+            30% { transform: scale(1.03); }
+            40% { transform: scale(1); }
+            100%{ transform: scale(1); }
+        }
+        @keyframes ecg-line {
+            0%   { left: -50%; opacity: 0; }
+            10%  { opacity: 1; }
+            50%  { opacity: 1; }
+            100% { left: 150%; opacity: 0; }
+        }
+        .btn-cardio {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-cardio:hover { animation: ecg-heartbeat 1.5s infinite; }
+        .btn-cardio::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: -50%;
+            width: 30%; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+            box-shadow: 0 0 8px rgba(255,255,255,0.8);
+            transform: translateY(-50%);
+        }
+        .btn-cardio:hover::after { animation: ecg-line 1.5s infinite linear; }
+
+        /* === CARD BLOB === */
+        .card-blob {
+            position: relative;
+            border-radius: 14px;
+            z-index: 10;
+            overflow: hidden;
+            padding: 3px;
+            box-shadow: 10px 10px 30px #e2e8f0, -10px -10px 30px #ffffff;
+        }
+        .card-blob-bg {
+            position: relative;
+            width: 100%; height: 100%;
+            z-index: 2;
+            background: rgba(255,255,255,0.88);
+            backdrop-filter: blur(24px);
+            border-radius: 11px;
+            overflow: hidden;
+            outline: 2px solid white;
+        }
+        .blob {
+            position: absolute;
+            z-index: 0;
+            top: 50%; left: 50%;
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            opacity: 1;
+            filter: blur(14px);
+            animation: blob-bounce 5s infinite ease;
+        }
+        @keyframes blob-bounce {
+            0%   { transform: translate(-100%,-100%) translate3d(0,0,0); }
+            25%  { transform: translate(-100%,-100%) translate3d(100%,0,0); }
+            50%  { transform: translate(-100%,-100%) translate3d(100%,100%,0); }
+            75%  { transform: translate(-100%,-100%) translate3d(0,100%,0); }
+            100% { transform: translate(-100%,-100%) translate3d(0,0,0); }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-medical-blue selection:text-white">
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="fixed w-full z-50 glass-effect border-b border-slate-200 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center min-h-20 py-3 md:py-0">
+                <!-- Logo -->
+                <div class="flex flex-col justify-center">
+                    <div class="flex items-center gap-2">
+                        <a href="#" class="flex items-center gap-2">
+                            <i class="fa-solid fa-heart-pulse text-3xl text-medical-alert"></i>
+                            <span class="font-bold text-2xl text-medical-blue tracking-tight">Cardio<span class="text-medical-accent">Dx</span></span>
+                        </a>
+                        <span class="text-xs text-slate-500 font-medium border-l border-slate-200 pl-2 hidden sm:inline">Equipos y Consumibles de Precisión</span>
+                    </div>
+                </div>
+
+                <!-- Links Desktop -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#catalogo"     class="text-sm font-medium text-slate-600 hover:text-medical-blue transition-colors">Equipos ECG</a>
+                    <a href="#caracteristicas" class="text-sm font-medium text-slate-600 hover:text-medical-blue transition-colors">Tecnología</a>
+                    <a href="#planes"       class="text-sm font-medium text-slate-600 hover:text-medical-blue transition-colors">Planes HL7/DICOM</a>
+                    <a href="#contacto"     class="text-sm font-medium text-slate-600 hover:text-medical-blue transition-colors">Soporte Clínico</a>
+                </div>
+
+                <!-- Menú móvil botón -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-medical-blue focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 shadow-lg">
+            <div class="px-4 pt-2 pb-6 space-y-2 text-center">
+                <a href="#catalogo"     class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-medical-blue rounded-md">Equipos ECG</a>
+                <a href="#caracteristicas" class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-medical-blue rounded-md">Tecnología</a>
+                <a href="#planes"       class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-medical-blue rounded-md">Planes HL7/DICOM</a>
+                <a href="#contacto"     class="block px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-medical-blue rounded-md">Soporte Clínico</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="pt-28 pb-20 lg:pt-40 lg:pb-28 bg-gradient-to-br from-medical-light to-white overflow-hidden relative">
+        <div class="absolute top-1/2 left-0 w-full transform -translate-y-1/2 opacity-5 pointer-events-none">
+            <svg viewBox="0 0 1000 200" preserveAspectRatio="none" class="w-full h-64 text-medical-blue stroke-current fill-none" stroke-width="2">
+                <path d="M0,100 L200,100 L220,50 L250,180 L280,20 L310,100 L1000,100" />
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="inline-block py-1 px-3 rounded-full bg-blue-100 text-medical-blue text-xs font-semibold tracking-wider uppercase mb-6">
+                        Certificación FDA y CE Mark
+                    </span>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight mb-6">
+                        Precisión Diagnóstica en Cada <span class="text-medical-alert heartbeat-text">Latido.</span>
+                    </h1>
+                    <p class="text-lg text-slate-600 mb-8 leading-relaxed max-w-lg">
+                        Soluciones electrocardiográficas de alto rendimiento para cardiología y medicina interna. Alta tasa de muestreo, filtros adaptativos y conectividad DICOM/HL7 sin fricciones.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#catalogo" class="px-8 py-3.5 bg-medical-blue text-white font-semibold rounded-lg hover:bg-medical-blueHover transition shadow-lg text-center flex justify-center items-center gap-2 btn-cardio">
+                            <i class="fa-solid fa-cart-shopping"></i> Ver Catálogo Médico
+                        </a>
+                        <a onclick="abrirModalForm('general')" class="cursor-pointer px-8 py-3.5 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition shadow-sm text-center">
+                            Agendar Demostración
+                        </a>
+                    </div>
+                    <div class="mt-10 flex items-center gap-6 text-sm text-slate-500 font-medium">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-medical-accent"></i> Garantía 3 Años</div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-headset text-medical-blue"></i> Soporte 24/7</div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-medical-blue to-medical-accent rounded-2xl transform rotate-3 scale-105 opacity-10"></div>
+                    <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=1200"
+                         alt="Médico revisando ECG" class="rounded-2xl shadow-2xl relative z-10 w-full object-cover h-[450px]">
+                    <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-xl z-20 flex items-center gap-4 animate-bounce" style="animation-duration: 3s;">
+                        <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-medical-accent text-xl">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Algoritmo Glasgow</p>
+                            <p class="text-sm font-bold text-slate-900">Análisis Integrado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CARACTERÍSTICAS ===== -->
+    <section id="caracteristicas" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Ingeniería para el Diagnóstico Cardiológico</h2>
+                <p class="text-slate-600">Nuestros dispositivos superan los estándares clínicos (AAMI/IEC) garantizando trazados impecables incluso en pacientes con temblor muscular o marcapasos.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+                <!-- Card 1 -->
+                <div class="card-blob h-full">
+                    <div class="card-blob-bg h-full">
+                        <div class="p-8 h-full flex flex-col group">
+                            <div class="w-14 h-14 bg-blue-100 rounded-lg flex items-center justify-center text-medical-blue text-2xl mb-6 group-hover:scale-110 transition relative z-10">
+                                <i class="fa-solid fa-wave-square"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 relative z-10">Filtros Adaptativos Avanzados</h3>
+                            <p class="text-sm text-slate-700 leading-relaxed relative z-10">
+                                Supresión de interferencia AC, electromiográfica (EMG) y de línea base (CMRR > 115 dB) sin distorsionar la morfología del segmento ST ni la onda T.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="blob" style="background-color:#0284C7;"></div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card-blob h-full">
+                    <div class="card-blob-bg h-full">
+                        <div class="p-8 h-full flex flex-col group">
+                            <div class="w-14 h-14 bg-red-100 rounded-lg flex items-center justify-center text-medical-alert text-2xl mb-6 group-hover:scale-110 transition relative z-10">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 relative z-10">Conversión A/D 24-bits</h3>
+                            <p class="text-sm text-slate-700 leading-relaxed relative z-10">
+                                Frecuencia de muestreo de hasta 32,000 Hz. Detección precisa de espigas de marcapasos bicamerales y captura de microvoltajes en derivaciones precordiales.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="blob" style="background-color:#EF4444;"></div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card-blob h-full">
+                    <div class="card-blob-bg h-full">
+                        <div class="p-8 h-full flex flex-col group">
+                            <div class="w-14 h-14 bg-green-100 rounded-lg flex items-center justify-center text-medical-accent text-2xl mb-6 group-hover:scale-110 transition relative z-10">
+                                <i class="fa-solid fa-network-wired"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 mb-3 relative z-10">Integración HIS/PACS</h3>
+                            <p class="text-sm text-slate-700 leading-relaxed relative z-10">
+                                Transmisión directa a sistemas hospitalarios vía Wi-Fi/LAN. Protocolos DICOM Worklist y exportación en formatos PDF, XML, SCP y HL7.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="blob" style="background-color:#10B981;"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CATÁLOGO ===== -->
+    <section id="catalogo" class="py-20 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div class="max-w-2xl">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4">Catálogo de Equipos Médicos</h2>
+                    <p class="text-slate-600">Sistemas de electrocardiografía en reposo y monitorización ambulatoria diseñados para alto volumen de pacientes.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                <!-- Producto 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-xl transition-all flex flex-col">
+                    <div class="h-60 bg-slate-100 relative">
+                        <img src="https://img.medicalexpo.es/images_me/photo-mg/127373-16537259.jpg" alt="CardioDx Pro-12" class="w-full h-full object-cover">
+                        <div class="absolute top-4 right-4 bg-medical-blue text-white text-xs font-bold px-3 py-1 rounded-full">Más Vendido</div>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">CardioDx Pro-12 Tablet</h3>
+                        <p class="text-sm text-slate-500 mb-4 flex-grow">Electrocardiógrafo digital de 12 derivaciones con pantalla táctil de 10.1". Análisis algorítmico incorporado.</p>
+                        <div class="space-y-2 mb-6">
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Impresora térmica Z-fold integrada</div>
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Algoritmo de Interpretación Glasgow</div>
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Memoria para 10,000 estudios</div>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                            <div>
+                                <p class="text-xs text-slate-400 font-medium">Precio equipo unitario</p>
+                                <p class="text-2xl font-bold text-slate-900">$2,450 <span class="text-sm font-normal text-slate-500">USD</span></p>
+                            </div>
+                            <button class="bg-medical-blue text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-medical-blueHover transition btn-cardio" onclick="abrirModal('pro12')">Ver Detalles</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Producto 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-xl transition-all flex flex-col">
+                    <div class="h-60 bg-slate-100 relative">
+                        <img src="https://images.philips.com/is/image/philipsconsumer/58d5bb4daebf42e7a3ada77c014f9d85?$jpglarge$&wid=420&hei=360" alt="Holter Advanced-Q" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Holter 72Hrs Advanced-Q</h3>
+                        <p class="text-sm text-slate-500 mb-4 flex-grow">Registrador Holter ligero (50g) de 3 y 12 derivaciones. Hasta 7 días de grabación continua.</p>
+                        <div class="space-y-2 mb-6">
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Detección Automática de FA</div>
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Análisis de variabilidad de RR (HRV)</div>
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Resistente al agua (IP27)</div>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                            <div>
+                                <p class="text-xs text-slate-400 font-medium">Precio equipo unitario</p>
+                                <p class="text-2xl font-bold text-slate-900">$1,890 <span class="text-sm font-normal text-slate-500">USD</span></p>
+                            </div>
+                            <button class="bg-medical-blue text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-medical-blueHover transition btn-cardio" onclick="abrirModal('holter')">Ver Detalles</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Producto 3 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-xl transition-all flex flex-col">
+                    <div class="h-60 bg-slate-100 relative">
+                        <img src="https://play-lh.googleusercontent.com/vcAyJiAugKYoY4fE4irpJnyY9PcRn1jBuxHthEi9mNQufv6764Ydz17vzREHh3thbt4" alt="Telemetría PC" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col">
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">Módulo Telemetría PC</h3>
+                        <p class="text-sm text-slate-500 mb-4 flex-grow">Transmisor inalámbrico Bluetooth para pruebas de esfuerzo y monitorización centralizada.</p>
+                        <div class="space-y-2 mb-6">
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Compatible con caminadoras y ergómetros</div>
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Tendencias de segmento ST en tiempo real</div>
+                            <div class="flex items-center text-sm text-slate-600 gap-2"><i class="fa-solid fa-check text-medical-accent"></i> Software de análisis en PC incluido</div>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                            <div>
+                                <p class="text-xs text-slate-400 font-medium">Kit de adquisición</p>
+                                <p class="text-2xl font-bold text-slate-900">$3,100 <span class="text-sm font-normal text-slate-500">USD</span></p>
+                            </div>
+                            <button class="bg-medical-blue text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-medical-blueHover transition btn-cardio" onclick="abrirModal('telemetria')">Ver Detalles</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PLANES ===== -->
+    <section id="planes" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl font-bold text-slate-900 mb-4">Planes de Abastecimiento y Consumibles</h2>
+                <p class="text-slate-600">Asegure la continuidad de sus diagnósticos con nuestros kits de consumibles homologados y paquetes integrados. Diseñados para mantener su equipamiento CardioDx operando con la mayor fidelidad de trazado.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+
+                <!-- Plan 1 -->
+                <div class="w-full h-full bg-white rounded-2xl overflow-hidden border border-slate-200 transition-all duration-300 hover:shadow-xl flex flex-col">
+                    <div class="p-8 flex flex-col flex-grow">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 rounded-xl mr-3 bg-slate-100 flex items-center justify-center text-slate-700 text-xl border border-slate-200">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Pack Inicial de Consumibles</h3>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full mt-1 inline-block bg-slate-100 text-slate-600 border border-slate-200">$149 USD</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5">Esencial para la puesta en marcha de sus equipos ECG y pruebas diarias.</p>
+                        <ul class="text-sm text-slate-600 space-y-3 flex-grow mb-6">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-slate-400 mt-1 shrink-0"></i><span>500 Electrodos desechables (Ag/AgCl)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-slate-400 mt-1 shrink-0"></i><span>10 Rollos de papel térmico (Z-fold)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-slate-400 mt-1 shrink-0"></i><span>5 Botellas de gel conductor neutro</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-slate-400 mt-1 shrink-0"></i><span>Certificación CE y FDA Approved</span></li>
+                        </ul>
+                        <button onclick="abrirModalForm('Pack Inicial de Consumibles')" class="w-full bg-slate-100 text-slate-700 rounded-lg px-3 py-3 text-sm font-bold hover:bg-slate-200 transition border border-slate-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cart-shopping"></i> Adquirir Pack
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Plan 2 -->
+                <div class="w-full h-full bg-medical-light rounded-2xl overflow-hidden relative transition-all duration-300 hover:shadow-2xl flex flex-col transform md:-translate-y-4 border-2 border-medical-blue shadow-lg">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 bg-medical-blue text-white px-4 py-1 rounded-b-lg text-[10px] font-bold tracking-wider uppercase shadow-md z-20">
+                        Más Popular
+                    </div>
+                    <div class="p-8 pt-10 flex flex-col flex-grow">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 rounded-xl mr-3 bg-medical-blue shadow-md flex items-center justify-center text-white text-xl">
+                                <i class="fa-solid fa-rotate"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Suministro Trimestral</h3>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full mt-1 inline-block bg-blue-100 text-medical-blue border border-blue-200">$99 USD / mes</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-5">Abastecimiento continuo automatizado para centros con volumen medio-alto.</p>
+                        <ul class="text-sm text-slate-700 space-y-3 flex-grow mb-6 font-medium">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-blue mt-1 shrink-0"></i><span>1,500 Electrodos desechables</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-blue mt-1 shrink-0"></i><span>30 Rollos de papel térmico rápido</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-blue mt-1 shrink-0"></i><span>15 Botellas de gel conductor</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-blue mt-1 shrink-0"></i><span>Envío recurrente sin costo</span></li>
+                        </ul>
+                        <button onclick="abrirModalForm('Suministro Trimestral Recurrente')" class="w-full bg-medical-blue text-white rounded-lg px-3 py-3 text-sm font-bold hover:bg-medical-blueHover transition shadow-md flex items-center justify-center gap-2 btn-cardio">
+                            <i class="fa-solid fa-rotate"></i> Suscribirse al Plan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="w-full h-full bg-white rounded-2xl overflow-hidden border border-slate-200 transition-all duration-300 hover:shadow-xl flex flex-col">
+                    <div class="p-8 flex flex-col flex-grow">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 rounded-xl mr-3 bg-emerald-50 flex items-center justify-center text-medical-accent border border-emerald-100 text-xl">
+                                <i class="fa-solid fa-briefcase-medical"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Kit Clínico Integral</h3>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full mt-1 inline-block bg-emerald-50 text-medical-accent border border-emerald-200">$3,150 Único</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5">La solución definitiva: Dispositivo + Consumibles + Soporte Extendido.</p>
+                        <ul class="text-sm text-slate-600 space-y-3 flex-grow mb-6">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-accent mt-1 shrink-0"></i><span>1 Equipo CardioDx Pro-12</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-accent mt-1 shrink-0"></i><span>1,000 Electrodos + 20 Rollos</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-accent mt-1 shrink-0"></i><span>Cable de paciente 10 puntas</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-medical-accent mt-1 shrink-0"></i><span>Garantía extendida 5 años</span></li>
+                        </ul>
+                        <button onclick="abrirModalForm('Kit Clínico Integral')" class="w-full bg-medical-accent text-white rounded-lg px-3 py-3 text-sm font-bold hover:bg-emerald-600 transition flex items-center justify-center gap-2 btn-cardio">
+                            <i class="fa-solid fa-cart-shopping"></i> Adquirir Kit
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CONTACTO ===== -->
+    <section id="contacto" class="py-20 bg-sky-50 text-slate-800 relative border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-3xl font-bold mb-6 text-slate-900">Actualice el Estándar Diagnóstico de su Centro</h2>
+                <p class="text-slate-600 mb-10 leading-relaxed text-lg">
+                    Nuestros ingenieros biomédicos y asesores clínicos están listos para diseñar la solución de telemetría y electrocardiografía que su hospital o clínica necesita. Contáctenos para agendar una demostración física o remota.
+                </p>
+
+                <div class="flex flex-col md:flex-row justify-center items-center gap-10 mb-12">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-[#1877F2] text-2xl shadow-sm border border-sky-100">
+                            <i class="fa-brands fa-facebook"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Atención y Soporte</p>
+                            <a href="https://www.facebook.com/profile.php?id=61590234737186" target="_blank" class="text-lg font-semibold text-slate-900 hover:text-blue-600 transition-colors">CardioDx Oficial</a>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-medical-blue text-2xl shadow-sm border border-sky-100">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Ventas y Cotizaciones</p>
+                            <a href="mailto:CardioDx2026@outlook.com" class="text-lg font-semibold text-slate-900 hover:text-medical-blue transition-colors">CardioDx2026@outlook.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <p class="text-sm text-slate-500 mb-4 uppercase tracking-wider font-semibold">Comunidad Médica Online</p>
+                    <div class="flex gap-4 justify-center">
+                        <a href="https://www.linkedin.com/in/cardiodx-1b0b18413/" class="w-12 h-12 bg-white text-medical-blue hover:bg-medical-blue hover:text-white rounded-lg flex items-center justify-center transition-colors shadow-sm border border-sky-100">
+                            <i class="fa-brands fa-linkedin-in text-2xl"></i>
+                        </a>
+                        <a href="https://www.instagram.com/cardiodx2026/" class="w-12 h-12 bg-white text-medical-blue hover:bg-gradient-to-tr hover:from-yellow-400 hover:via-red-500 hover:to-purple-500 hover:text-white rounded-lg flex items-center justify-center transition-all shadow-sm border border-sky-100">
+                            <i class="fa-brands fa-instagram text-2xl"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@cardiodx" class="w-12 h-12 bg-white text-medical-blue hover:bg-black hover:text-white rounded-lg flex items-center justify-center transition-colors shadow-sm border border-sky-100">
+                            <i class="fa-brands fa-tiktok text-2xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-slate-100 text-slate-600 py-12 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <a href="#" class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-heart-pulse text-2xl text-medical-blue"></i>
+                        <span class="font-bold text-xl text-slate-900 tracking-tight">Cardio<span class="text-medical-blue">Dx</span></span>
+                    </a>
+                    <p class="text-sm max-w-sm mb-6">Equipamiento cardiológico de precisión. Uso exclusivo para profesionales de la salud capacitados. La información aquí contenida no sustituye el juicio clínico.</p>
+                    <p class="text-xs text-slate-400">Registro Sanitario: COFEPRIS/FDA-Approved.</p>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 font-semibold mb-4">Navegación</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#catalogo"        class="hover:text-medical-blue transition">Equipos Médicos</a></li>
+                        <li><a href="#caracteristicas" class="hover:text-medical-blue transition">Especificaciones Técnicas</a></li>
+                        <li><a href="#planes"          class="hover:text-medical-blue transition">Planes y Consumibles</a></li>
+                        <li><a href="#contacto"        class="hover:text-medical-blue transition">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-medical-blue transition">Aviso de Privacidad</a></li>
+                        <li><a href="#" class="hover:text-medical-blue transition">Términos y Condiciones</a></li>
+                        <li><a href="#" class="hover:text-medical-blue transition">Garantía de Equipos</a></li>
+                        <li><a href="#" class="hover:text-medical-blue transition">Certificaciones Clínicas</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-200 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center text-xs">
+                <p>&copy; 2026 CardioDx Medical Solutions. Todos los derechos reservados.</p>
+                <div class="mt-4 md:mt-0"><span>Diseñado para Cardiólogos</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== MODAL DE DETALLES DEL PRODUCTO ===== -->
+    <div id="productModal" class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm hidden flex-col items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col md:flex-row transform scale-95 transition-transform duration-300 relative" id="modalContent">
+            
+            <button onclick="cerrarModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/80 backdrop-blur rounded-full flex items-center justify-center text-slate-600 hover:text-medical-alert hover:bg-white transition shadow-sm">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <div class="md:w-2/5 bg-slate-50 relative">
+                <img id="modalImg" src="" alt="Producto" class="w-full h-64 md:h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-6">
+                    <p id="modalPrice" class="text-white text-3xl font-bold"></p>
+                </div>
+            </div>
+
+            <div class="md:w-3/5 p-8 flex flex-col overflow-y-auto">
+                <span id="modalTag" class="text-medical-blue text-xs font-bold uppercase tracking-wider mb-2 block"></span>
+                <h3 id="modalTitle" class="text-3xl font-bold text-slate-900 mb-4"></h3>
+                <p id="modalDesc" class="text-slate-600 mb-6 leading-relaxed"></p>
+                
+                <h4 class="font-semibold text-slate-900 mb-3 border-b border-slate-100 pb-2">Especificaciones Técnicas:</h4>
+                <ul id="modalSpecs" class="space-y-3 mb-8 text-sm text-slate-700"></ul>
+
+                <div class="mt-auto pt-6 border-t border-slate-100 flex gap-4">
+                    <button id="modalBtnCotizar" class="flex-1 bg-medical-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-medical-blueHover transition shadow-md text-center flex justify-center items-center gap-2 btn-cardio">
+                        <i class="fa-solid fa-clipboard-list"></i> Solicitar Cotización
+                    </button>
+                    <button onclick="cerrarModal()" class="px-6 py-3 bg-slate-100 text-slate-700 font-semibold rounded-lg hover:bg-slate-200 transition">
+                        Volver
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL DE FORMULARIO DE COTIZACIÓN ===== -->
+    <div id="formModal" class="fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm hidden flex-col items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-8 shadow-2xl border border-sky-100 w-full max-w-2xl relative transform scale-95 transition-transform duration-300 max-h-[95vh] overflow-y-auto no-scrollbar" id="formModalContent">
+            
+            <button onclick="cerrarModalForm()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 hover:text-medical-alert hover:bg-slate-200 transition shadow-sm">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <h3 class="text-2xl font-bold text-slate-900 mb-6">Solicitar Presupuesto Técnico</h3>
+
+            <form id="contactForm" class="space-y-5">
+                <input type="hidden" name="_subject" value="Nueva Solicitud de Cotización de CardioDx Web">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_template" value="table">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="nombre" class="block text-sm font-medium text-slate-700 mb-1">Nombre / Dr(a).</label>
+                        <input type="text" name="name" id="nombre" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-medical-blue focus:border-medical-blue outline-none transition text-slate-900">
+                    </div>
+                    <div>
+                        <label for="cedula" class="block text-sm font-medium text-slate-700 mb-1">Cédula Profesional / Institución</label>
+                        <input type="text" name="Institucion_o_Cedula" id="cedula" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-medical-blue focus:border-medical-blue outline-none transition text-slate-900">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Correo Electrónico</label>
+                        <input type="email" name="email" id="email" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-medical-blue focus:border-medical-blue outline-none transition text-slate-900">
+                    </div>
+                    <div>
+                        <label for="telefono" class="block text-sm font-medium text-slate-700 mb-1">Teléfono Móvil/Consultorio</label>
+                        <input type="tel" name="Telefono" id="telefono" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-medical-blue focus:border-medical-blue outline-none transition text-slate-900">
+                    </div>
+                </div>
+                <div>
+                    <label for="interes" class="block text-sm font-medium text-slate-700 mb-1">Producto, Plan o Paquete de Interés</label>
+                    <select name="Producto_Interes" id="interes" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-medical-blue focus:border-medical-blue outline-none transition text-slate-900 bg-white">
+                        <option value="general">Información General del Catálogo</option>
+                        <optgroup label="Equipos Médicos (Hardware)">
+                            <option value="CardioDx Pro-12 Tablet">CardioDx Pro-12 Tablet</option>
+                            <option value="Holter 72Hrs Advanced-Q">Holter 72Hrs Advanced-Q</option>
+                            <option value="Módulo Telemetría PC">Módulo Telemetría PC</option>
+                        </optgroup>
+                        <optgroup label="Planes y Suministro de Consumibles">
+                            <option value="Pack Inicial de Consumibles">Pack Inicial de Consumibles ($149 USD)</option>
+                            <option value="Suministro Trimestral Recurrente">Suministro Trimestral Recurrente ($99 USD/mes)</option>
+                            <option value="Kit Clínico Integral">Kit Clínico Integral ($3,150 USD)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div>
+                    <label for="mensaje" class="block text-sm font-medium text-slate-700 mb-1">Especificaciones Requeridas (Opcional)</label>
+                    <textarea name="Mensaje" id="mensaje" rows="3" placeholder="Ej. Necesitamos integración con nuestro sistema RIS/PACS actual..." class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-medical-blue focus:border-medical-blue outline-none transition resize-none text-slate-900"></textarea>
+                </div>
+                <button type="submit" id="btnSubmitForm" class="w-full bg-medical-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-medical-blueHover transition shadow-md flex justify-center items-center gap-2 btn-cardio">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud Segura
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== CHAT FLOTANTE MESSENGER ===== -->
+    <div class="fixed bottom-6 right-6 z-[90] flex flex-col items-end pointer-events-none">
+        
+        <!-- Ventana de Chat (AQUÍ SE MODIFICÓ PARA ESTAR CERRADO POR DEFECTO) -->
+        <div id="chatWindow" class="bg-white w-80 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden mb-4 transition-all duration-300 origin-bottom-right opacity-0 scale-95 pointer-events-none translate-y-10 flex flex-col">
+            
+            <div class="bg-[#1877F2] p-4 flex items-center justify-between text-white shadow-md z-10 relative shrink-0">
+                <div class="flex items-center gap-2">
+                    <i class="fa-brands fa-facebook-messenger text-xl"></i>
+                    <h4 class="font-bold text-sm">Asistente CardioDx</h4>
+                </div>
+                <button onclick="toggleChat()" class="text-white/80 hover:text-white focus:outline-none transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div id="chatMessages" class="p-4 h-64 overflow-y-auto bg-slate-50 flex flex-col gap-2 no-scrollbar scroll-smooth flex-grow">
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-100 max-w-[85%] self-start shadow-sm my-1">
+                    <p class="font-semibold text-[10px] text-medical-blue mb-0.5">CardioDx Bot</p>
+                    <p class="text-xs text-slate-600">¡Hola! 👋 Soy el asistente virtual de CardioDx impulsado por IA. ¿En qué le puedo ayudar hoy?</p>
+                </div>
+                
+                <div id="sugerenciasContainer" class="flex flex-col gap-2 mt-2">
+                    <button onclick="preguntarAgente('¿Los productos cuentan con aprobaciones oficiales?')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-medical-blue border border-blue-200 py-1.5 px-3 rounded-full text-left transition self-start shadow-sm">¿Cuentan con certificaciones?</button>
+                    <button onclick="preguntarAgente('¿Cuál es el tiempo de garantía de los equipos?')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-medical-blue border border-blue-200 py-1.5 px-3 rounded-full text-left transition self-start shadow-sm">Tiempo de garantía</button>
+                    <button onclick="preguntarAgente('¿Se conectan a servidores PACS/DICOM?')" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-medical-blue border border-blue-200 py-1.5 px-3 rounded-full text-left transition self-start shadow-sm">¿Integración DICOM?</button>
+                </div>
+            </div>
+
+            <!-- BARRA DE ENTRADA DE TEXTO -->
+            <div class="p-3 bg-white border-t border-slate-100 flex items-center gap-2 z-10 shrink-0">
+                <input type="text" id="chatInput" placeholder="Escribe tu pregunta aquí..." class="w-full bg-slate-50 border border-slate-200 rounded-full px-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#1877F2] transition text-slate-700" onkeypress="handleEnter(event)">
+                <button onclick="enviarMensajeInput()" class="bg-[#1877F2] text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-blue-600 transition shrink-0">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Botón Flotante -->
+        <button onclick="toggleChat()" class="pointer-events-auto w-14 h-14 bg-[#1877F2] hover:bg-blue-600 text-white rounded-full flex items-center justify-center shadow-2xl transition duration-300 transform hover:scale-110 active:scale-95 animate-bounce" style="animation-duration: 2.5s;">
+            <i class="fa-brands fa-facebook-messenger text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // --- Menú Móvil ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu    = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // --- Navbar scroll ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.replace('glass-effect', 'bg-white');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.replace('bg-white', 'glass-effect');
+            }
+        });
+
+        // --- Funciones del Pop-Up Formulario ---
+        function abrirModalForm(nombreProducto) {
+            const formModal = document.getElementById('formModal');
+            const formModalContent = document.getElementById('formModalContent');
+            document.getElementById('interes').value = nombreProducto;
+            formModal.classList.remove('hidden');
+            setTimeout(() => {
+                formModal.classList.remove('opacity-0');
+                formModalContent.classList.remove('scale-95');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarModalForm() {
+            const formModal = document.getElementById('formModal');
+            const formModalContent = document.getElementById('formModalContent');
+            formModal.classList.add('opacity-0');
+            formModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                formModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        document.getElementById('formModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('formModal')) cerrarModalForm();
+        });
+
+        // --- Lógica Catálogo Productos ---
+        const productModal = document.getElementById('productModal');
+        const modalContent = document.getElementById('modalContent');
+        
+        const baseDatosProductos = {
+            'pro12': {
+                titulo: 'CardioDx Pro-12 Tablet',
+                tag: 'Electrocardiógrafo Digital',
+                img: 'https://img.medicalexpo.es/images_me/photo-mg/127373-16537259.jpg',
+                precio: '$2,450 USD',
+                desc: 'Electrocardiógrafo digital de alto rendimiento de 12 derivaciones con pantalla táctil de 10.1 pulgadas. Su algoritmo avanzado reduce la interferencia electromagnética garantizando un diagnóstico preciso incluso en pacientes con arritmias complejas.',
+                specs: [
+                    'Pantalla táctil a color capacitiva de 10.1 pulgadas de alta resolución.',
+                    'Algoritmo de Interpretación Glasgow integrado para adultos y pediatría.',
+                    'Impresora térmica Z-fold integrada de alta velocidad y definición.',
+                    'Memoria interna ampliada para almacenar más de 10,000 estudios.',
+                    'Exportación de estudios en formato HL7, DICOM, XML, y PDF.',
+                    'Conectividad total: Wi-Fi, LAN, y puertos USB.'
+                ],
+                formValue: 'CardioDx Pro-12 Tablet'
+            },
+            'holter': {
+                titulo: 'Holter 72Hrs Advanced-Q',
+                tag: 'Monitoreo Ambulatorio',
+                img: 'https://images.philips.com/is/image/philipsconsumer/58d5bb4daebf42e7a3ada77c014f9d85?$jpglarge$&wid=420&hei=360',
+                precio: '$1,890 USD',
+                desc: 'Registrador Holter ultraligero diseñado para el máximo confort del paciente. Permite grabación ininterrumpida desde 24 hasta 72 horas, facilitando la detección de eventos cardíacos asintomáticos o poco frecuentes.',
+                specs: [
+                    'Registro continuo de 3 y 12 derivaciones seleccionables.',
+                    'Peso ultraligero de solo 50 gramos con batería insertada.',
+                    'Software de análisis inteligente con detección automática de Fibrilación Auricular (FA).',
+                    'Análisis profundo de la variabilidad de la frecuencia cardíaca (HRV).',
+                    'Clasificación IP27: Resistente a salpicaduras y polvo.',
+                    'Transferencia de datos por tarjeta SD o cable USB de alta velocidad.'
+                ],
+                formValue: 'Holter 72Hrs Advanced-Q'
+            },
+            'telemetria': {
+                titulo: 'Módulo Telemetría PC',
+                tag: 'Prueba de Esfuerzo',
+                img: 'https://play-lh.googleusercontent.com/vcAyJiAugKYoY4fE4irpJnyY9PcRn1jBuxHthEi9mNQufv6764Ydz17vzREHh3thbt4',
+                precio: '$3,100 USD',
+                desc: 'Sistema de telemetría inalámbrica Bluetooth de grado médico para monitorización centralizada y pruebas de esfuerzo. Elimina los cables restrictivos, mejorando la seguridad y comodidad en el área clínica.',
+                specs: [
+                    'Transmisor Bluetooth de largo alcance y alta estabilidad de señal.',
+                    'Software para PC incluido para monitoreo de hasta 4 pacientes simultáneos.',
+                    'Compatibilidad universal con caminadoras y ergómetros estándar.',
+                    'Visualización en tiempo real de tendencias del segmento ST y arritmias.',
+                    'Alimentación eficiente con baterías AA recargables.',
+                    'Generación automática de reportes estadísticos y gráficos de esfuerzo.'
+                ],
+                formValue: 'Módulo Telemetría PC'
+            }
+        };
+
+        function abrirModal(id) {
+            const data = baseDatosProductos[id];
+            if(!data) return;
+
+            document.getElementById('modalTitle').textContent = data.titulo;
+            document.getElementById('modalTag').textContent = data.tag;
+            document.getElementById('modalDesc').textContent = data.desc;
+            document.getElementById('modalPrice').textContent = data.precio;
+            document.getElementById('modalImg').src = data.img;
+
+            const ulSpecs = document.getElementById('modalSpecs');
+            ulSpecs.innerHTML = '';
+            data.specs.forEach(spec => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-2';
+                li.innerHTML = `<i class="fa-solid fa-circle-check text-medical-accent mt-1"></i><span>${spec}</span>`;
+                ulSpecs.appendChild(li);
+            });
+
+            const btnCotizar = document.getElementById('modalBtnCotizar');
+            btnCotizar.onclick = () => {
+                cerrarModal();
+                abrirModalForm(data.formValue);
+            };
+
+            productModal.classList.remove('hidden');
+            setTimeout(() => {
+                productModal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarModal() {
+            productModal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                productModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        productModal.addEventListener('click', (e) => {
+            if (e.target === productModal) cerrarModal();
+        });
+
+
+        // ==========================================
+        // --- CHAT MESSENGER CON IA (GEMINI API) ---
+        // ==========================================
+        const chatWindow   = document.getElementById('chatWindow');
+        const chatMessages = document.getElementById('chatMessages');
+        
+        // ¡IMPORTANTE! Reemplaza el texto vacío con tu API KEY real de Google AI Studio
+        const apiKey = ""; 
+        let chatHistory = [];
+        
+        // Instrucciones de entrenamiento para la IA
+        const systemPrompt = "Eres el asistente virtual de CardioDx, empresa de soluciones electrocardiográficas (ECG, Holter, Telemetría). Productos: 1. CardioDx Pro-12 Tablet ($2,450 USD). 2. Holter 72Hrs Advanced-Q ($1,890 USD). 3. Módulo Telemetría PC ($3,100 USD). Planes: Pack Inicial Consumibles ($149 USD), Trimestral ($99 USD/mes), Kit Clínico Integral ($3,150 USD). Certificaciones: CE y FDA Approved. Garantía: 3 años. Integración PACS/DICOM: Sí (HL7).\n\nREGLA MUY IMPORTANTE: Si el usuario te hace una pregunta técnica o de ventas que no sabes responder, dile amablemente que no tienes esa información y pídele su Nombre y su Correo electrónico o Teléfono para que un asesor lo contacte.\n\nCuando el usuario te dé esos datos de contacto, DEBES OBLIGATORIAMENTE incluir al final de tu respuesta la siguiente etiqueta exacta (no la modifiques):\n[ENVIAR_CORREO]\nNombre del prospecto: {nombre capturado}\nContacto: {correo o telefono capturado}\nDuda Original: {resume la pregunta que no pudiste responder}\n[/ENVIAR_CORREO]\nLuego, despídete diciendo amablemente que sus datos fueron enviados con éxito al equipo médico.";
+
+        function toggleChat() {
+            if (chatWindow.classList.contains('opacity-0')) {
+                // Abrir chat
+                chatWindow.classList.remove('opacity-0', 'translate-y-10', 'scale-95', 'pointer-events-none');
+                chatWindow.classList.add('opacity-100', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+            } else {
+                // Cerrar chat
+                chatWindow.classList.add('opacity-0', 'translate-y-10', 'scale-95', 'pointer-events-none');
+                chatWindow.classList.remove('opacity-100', 'translate-y-0', 'scale-100', 'pointer-events-auto');
+            }
+        }
+
+        async function fetchGeminiIA(texto) {
+            // Validación de API Key para cuando lo uses fuera de esta plataforma
+            if (!apiKey || apiKey.trim() === "") {
+                return "⚠️ **Aviso del Sistema:** Para que el chat funcione en tu servidor, necesitas obtener una API Key gratuita en [Google AI Studio](https://aistudio.google.com/app/apikey) y pegarla en la variable `apiKey` de tu código.";
+            }
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [...chatHistory, { role: "user", parts: [{ text: texto }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            // Intentos con exponential backoff en caso de fallo
+            let retries = 5;
+            let delays = [1000, 2000, 4000, 8000, 16000];
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) throw new Error(`Error de red: ${response.status}`);
+                    
+                    const data = await response.json();
+                    const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (aiText) {
+                        // Guardar en el historial para contexto en futuras preguntas
+                        chatHistory.push({ role: "user", parts: [{ text: texto }] });
+                        chatHistory.push({ role: "model", parts: [{ text: aiText }] });
+                        return aiText;
+                    } else {
+                        throw new Error("Respuesta de IA sin texto.");
+                    }
+                } catch (error) {
+                    if (i === retries - 1) {
+                        return "Lo siento, en este momento estoy experimentando problemas de conexión. Por favor, intente enviarnos su solicitud a través del formulario de contacto.";
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        async function procesarMensajeUsuario(pregunta) {
+            if(!pregunta.trim()) return;
+
+            // Mostrar el mensaje del usuario en la pantalla
+            const msgUser = document.createElement('div');
+            msgUser.className = "bg-[#1877F2] text-white p-3 rounded-2xl rounded-tr-none max-w-[85%] self-end shadow-sm my-1";
+            msgUser.innerHTML = `<p class="font-semibold text-[10px] text-blue-100 mb-0.5">Usted</p><p class="text-xs">${pregunta}</p>`;
+            chatMessages.appendChild(msgUser);
+            
+            // Hacer autoscroll hacia abajo
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Mostrar estado de "Escribiendo..."
+            const typingId = "typing-" + Date.now();
+            const msgTyping = document.createElement('div');
+            msgTyping.id = typingId;
+            msgTyping.className = "bg-white p-3 rounded-2xl rounded-tl-none border border-slate-100 max-w-[85%] self-start shadow-sm my-1";
+            msgTyping.innerHTML = `<p class="font-semibold text-[10px] text-medical-blue mb-0.5">CardioDx Bot</p><p class="text-xs text-slate-600 animate-pulse"><i class="fa-solid fa-ellipsis"></i> Pensando...</p>`;
+            chatMessages.appendChild(msgTyping);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Llamar a la IA
+            let respuesta = await fetchGeminiIA(pregunta);
+
+            // Verificar si la IA recolectó datos y decidió enviar un correo
+            const emailRegex = /\[ENVIAR_CORREO\]([\s\S]*?)\[\/ENVIAR_CORREO\]/i;
+            const match = respuesta.match(emailRegex);
+
+            if (match) {
+                const datosExtraidos = match[1].trim();
+                // Eliminar la etiqueta técnica del mensaje para que el usuario no la vea
+                respuesta = respuesta.replace(emailRegex, '').trim();
+                
+                // Enviar el correo de forma silenciosa al equipo de ventas
+                enviarCorreoSilencioso(datosExtraidos);
+            }
+
+            // Reemplazar la burbuja de "Escribiendo..." por la respuesta real
+            const typingEl = document.getElementById(typingId);
+            if(typingEl) {
+                // Convertir posibles saltos de línea de la IA en formato HTML
+                const respuestaFormateada = respuesta.replace(/\n/g, '<br>');
+                typingEl.innerHTML = `<p class="font-semibold text-[10px] text-medical-blue mb-0.5">CardioDx Bot</p><p class="text-xs text-slate-600">${respuestaFormateada}</p>`;
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Nueva función mejorada usando AJAX en lugar de iframes (Evita errores CORS)
+        function enviarCorreoSilencioso(datos) {
+            fetch('https://formsubmit.co/ajax/CardioDx2026@outlook.com', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    _subject: 'Derivación Automática: Asistente Virtual CardioDx',
+                    _template: 'table',
+                    _captcha: 'false',
+                    Resumen_de_Conversacion: datos
+                })
+            })
+            .then(response => response.json())
+            .then(data => console.log("✅ Correo derivado exitosamente por la IA"))
+            .catch(error => console.error("❌ Error al derivar correo:", error));
+        }
+
+        function enviarMensajeInput() {
+            const input = document.getElementById('chatInput');
+            if(input.value.trim() !== '') {
+                procesarMensajeUsuario(input.value);
+                input.value = ''; // Limpiar barra
+            }
+        }
+
+        // Función para enviar usando la tecla ENTER
+        function handleEnter(e) {
+            if(e.key === 'Enter') {
+                enviarMensajeInput();
+            }
+        }
+
+        // Función que llama a los botones predefinidos
+        function preguntarAgente(pregunta) {
+            procesarMensajeUsuario(pregunta);
+        }
+
+        // ==========================================
+        // --- ENVÍO DE FORMULARIO PRINCIPAL VIA AJAX
+        // ==========================================
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Evitar que la página recargue
+            
+            const form = e.target;
+            const btn = document.getElementById('btnSubmitForm');
+            const originalBtnHtml = btn.innerHTML;
+            
+            // Estado de carga
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+            btn.disabled = true;
+            btn.classList.remove('bg-medical-blue', 'hover:bg-medical-blueHover');
+            btn.classList.add('bg-slate-400');
+
+            const formData = new FormData(form);
+
+            try {
+                // Usamos el endpoint AJAX de FormSubmit
+                const response = await fetch('https://formsubmit.co/ajax/CardioDx2026@outlook.com', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    // Éxito
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Solicitud Enviada';
+                    btn.classList.replace('bg-slate-400', 'bg-medical-accent');
+                    form.reset();
+                    
+                    setTimeout(() => {
+                        cerrarModalForm();
+                        // Restaurar botón
+                        btn.innerHTML = originalBtnHtml;
+                        btn.classList.remove('bg-medical-accent');
+                        btn.classList.add('bg-medical-blue', 'hover:bg-medical-blueHover');
+                        btn.disabled = false;
+                    }, 3000);
+                } else {
+                    throw new Error('Error en el servidor');
+                }
+            } catch (error) {
+                console.error("Error enviando formulario:", error);
+                btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Error al enviar';
+                btn.classList.replace('bg-slate-400', 'bg-medical-alert');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalBtnHtml;
+                    btn.classList.remove('bg-medical-alert');
+                    btn.classList.add('bg-medical-blue', 'hover:bg-medical-blueHover');
+                    btn.disabled = false;
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
